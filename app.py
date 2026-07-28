@@ -99,6 +99,7 @@ if st.session_state.sheets:
                 st.session_state.response_id = response_id
                 st.session_state.workdir = workdir
             except AgentError as e:
+                st.session_state.transcript = e.transcript
                 st.error(str(e))
 
 if st.session_state.transcript:
@@ -148,4 +149,5 @@ if st.session_state.pptx_bytes:
                 st.session_state.workdir = workdir
                 st.rerun()
             except AgentError as e:
+                st.session_state.transcript = e.transcript
                 st.error(str(e))

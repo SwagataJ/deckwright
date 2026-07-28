@@ -146,7 +146,9 @@ DEFAULT_TOTAL_TIMEOUT = 420.0
 
 
 class AgentError(RuntimeError):
-    pass
+    def __init__(self, message: str, transcript: list[dict] | None = None):
+        super().__init__(message)
+        self.transcript = transcript or []
 
 
 def _get_secret(name: str) -> str | None:
@@ -196,7 +198,7 @@ def _run_openai_loop(
 
     for _ in range(max_turns):
         if time.time() > deadline:
-            raise AgentError("Agent exceeded its time budget without finishing.")
+            raise AgentError("Agent exceeded its time budget without finishing.", transcript=transcript)
 
         response = client.responses.create(
             model=model,
@@ -280,7 +282,7 @@ def _run_openai_loop(
         if finished_summary is not None:
             return transcript, response_id
 
-    raise AgentError("Agent hit the maximum number of turns without finishing.")
+    raise AgentError("Agent hit the maximum number of turns without finishing.", transcript=transcript)
 
 
 def run_deck_agent(
@@ -314,6 +316,6 @@ def run_deck_agent(
     try:
         pptx_bytes = sandbox.read_output()
     except SandboxError as e:
-        raise AgentError(str(e)) from e
+        raise AgentError(str(e), transcript=transcript) from e
 
     return pptx_bytes, transcript, new_response_id, str(sandbox.workdir)
